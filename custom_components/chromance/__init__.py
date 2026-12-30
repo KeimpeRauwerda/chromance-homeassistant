@@ -11,7 +11,7 @@ from .board import Board
 from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, DOMAIN
 from .link import Link, ChromanceView
 
-PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
 BOARD_EVERY = 5  # seconds
 
 type ChromanceEntry = ConfigEntry[Link]

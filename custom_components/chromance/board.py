@@ -107,6 +107,8 @@ class Board:
         brightness = own.get("brightness")
         if isinstance(brightness, (int, float)):
             state["brightness"] = min(max(brightness, 0), 1)
+        if isinstance(own.get("sensitivity"), (int, float)):
+            state["sensitivity"] = round(own["sensitivity"], 2)
         return state
 
     async def refresh(self) -> None:
@@ -126,7 +128,7 @@ class Board:
                 self._take(self._read(own))
 
     async def set(self, changes: dict[str, Any]) -> None:
-        """Change on, brightness (0..1), effect and/or kickMode in one go."""
+        """Change on, brightness (0..1), effect, kickMode and/or sensitivity in one go."""
         form = {}
         for key, value in changes.items():
             if key == "on":
@@ -135,6 +137,8 @@ class Board:
                 form["kick"] = "1" if value else "0"
             elif key == "brightness":
                 form["brightness"] = f"{min(max(value, 0), 1):.3f}"
+            elif key == "sensitivity":
+                form["sensitivity"] = f"{min(max(value, 0.5), 3):.2f}"
             elif key == "effect":
                 form["effect"] = str(value)
             else:

@@ -23,6 +23,7 @@
       "showing": { "name": "Showing", "state": { "music": "Music", "calm": "Calm", "off": "Off" } },
       "bpm": { "name": "Tempo" }
     },
+    "number": { "sensitivity": { "name": "Microphone sensitivity" } },
     "switch": { "kick_mode": { "name": "Kick mode" } }
   }
 }
