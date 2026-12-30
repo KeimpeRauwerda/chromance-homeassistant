@@ -15,7 +15,7 @@ async def async_setup_entry(
 
 
 class Sensitivity(BoardToo, NumberEntity):
-    """Only the board has it, so it is there while the board is the one to talk to."""
+    """Only the board has it."""
 
     _attr_translation_key = "sensitivity"
     _attr_native_min_value = 0.5

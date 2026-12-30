@@ -1,18 +1,23 @@
 """Chromance: the LED wall, which Pulsewire on a PC at home makes follow the music."""
 
 import asyncio
+from datetime import timedelta
+import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import STATE_PLAYING, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 
-from .board import Board
-from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, DOMAIN
+from .board import Board, BoardError
+from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, CONF_SPOTIFY, DOMAIN
 from .link import Link, ChromanceView
 
 PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
-BOARD_EVERY = 5  # seconds
+BOARD_EVERY = 3  # seconds
+SPOTIFY_EVERY = timedelta(seconds=30)
+_LOGGER = logging.getLogger(__name__)
 
 type ChromanceEntry = ConfigEntry[Link]
 
@@ -31,17 +36,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChromanceEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if link.board:
         entry.async_create_background_task(hass, _watch(link), "chromance board")
+        if player := entry.options.get(CONF_SPOTIFY):
+            _tell_spotify(hass, entry, player)
     return True
 
 
 async def _watch(link: Link) -> None:
-    """Ask the board how it is, but only while Pulsewire is not there to say."""
+    """Ask the board how it is."""
     while True:
-        if link.connected:
-            link.board.forget()
-        else:
-            await link.board.refresh()
+        await link.board.refresh()
         await asyncio.sleep(BOARD_EVERY)
+
+
+def _tell_spotify(hass: HomeAssistant, entry: ChromanceEntry, player: str) -> None:
+    """Tell the board whether Spotify plays, on a change and every half minute (it forgets after 90 s)."""
+
+    async def tell(*_: object) -> None:
+        state = hass.states.get(player)
+        # not knowing is not the same as not playing: then the board's microphone decides alone
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return
+        try:
+            await entry.runtime_data.board.set({"spotify": state.state == STATE_PLAYING})
+        except BoardError as error:
+            _LOGGER.debug("Spotify's state did not reach the board: %s", error)
+
+    entry.async_on_unload(async_track_state_change_event(hass, [player], tell))
+    entry.async_on_unload(async_track_time_interval(hass, tell, SPOTIFY_EVERY))
+    entry.async_create_background_task(hass, tell(), "chromance spotify")
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ChromanceEntry) -> bool:

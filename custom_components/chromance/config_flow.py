@@ -1,6 +1,6 @@
 """Setting up asks for the code that the Chromance app shows, and nothing else.
 
-The options can add the board's address and password, for without the PC.
+The options can add the board's address and password, and which media player is Spotify.
 """
 
 from typing import Any
@@ -9,10 +9,16 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.core import callback
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .board import address_of
-from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, DOMAIN
+from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, CONF_SPOTIFY, DOMAIN
 
 SCHEMA = vol.Schema({vol.Required(CONF_CODE): str})
 
@@ -66,13 +72,19 @@ class ChromanceOptionsFlow(OptionsFlowWithReload):
                     saved.get(CONF_PASSWORD) if address == saved.get(CONF_BOARD) else None
                 )
                 if password:
-                    return self.async_create_entry(data={CONF_BOARD: address, CONF_PASSWORD: password})
+                    data = {CONF_BOARD: address, CONF_PASSWORD: password}
+                    if player := user_input.get(CONF_SPOTIFY):
+                        data[CONF_SPOTIFY] = player
+                    return self.async_create_entry(data=data)
                 errors[CONF_PASSWORD] = "password_needed"
         # the password is never sent back to the page
         schema = vol.Schema(
             {
                 vol.Optional(CONF_BOARD, description={"suggested_value": address}): str,
                 vol.Optional(CONF_PASSWORD): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(CONF_SPOTIFY, description={"suggested_value": saved.get(CONF_SPOTIFY)}): EntitySelector(
+                    EntitySelectorConfig(domain="media_player")
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

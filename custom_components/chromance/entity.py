@@ -29,12 +29,11 @@ class ChromanceEntity(Entity):
 
 
 class BoardToo(ChromanceEntity):
-    """What the board can also do itself, when Pulsewire is not connected and a board is set."""
+    """What the board keeps itself. With a board set up it goes there, else through Pulsewire."""
 
     @property
     def board(self) -> Board | None:
-        """The board, if it is the one to talk to now."""
-        return None if self.link.connected else self.link.board
+        return self.link.board
 
     @property
     def state_now(self) -> dict[str, Any]:

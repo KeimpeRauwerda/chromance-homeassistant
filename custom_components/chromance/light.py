@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ChromanceEntry
+from .board import AMBIENT
 from .entity import BoardToo
 
 
@@ -30,6 +31,8 @@ class Wall(BoardToo, LightEntity):
 
     @property
     def is_on(self) -> bool | None:
+        if self.board:
+            return self.state_now.get("on")
         return self.state_now.get("mode") != "off"
 
     @property
@@ -37,20 +40,21 @@ class Wall(BoardToo, LightEntity):
         level = self.state_now.get("brightness")
         return None if level is None else round(level * 255)
 
+    # with a board: what shows without music; without one: Pulsewire's effect
     @property
     def effect(self) -> str | None:
-        return self.state_now.get("effect")
+        return self.state_now.get("ambient" if self.board else "effect")
 
     @property
     def effect_list(self) -> list[str]:
-        return self.state_now.get("effects", [])
+        return AMBIENT if self.board else self.state_now.get("effects", [])
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         changes: dict[str, Any] = {}
         if ATTR_BRIGHTNESS in kwargs:
             changes["brightness"] = kwargs[ATTR_BRIGHTNESS] / 255
         if ATTR_EFFECT in kwargs:
-            changes["effect"] = kwargs[ATTR_EFFECT]
+            changes["ambient" if self.board else "effect"] = kwargs[ATTR_EFFECT]
         changes["on"] = True
         await self.change(changes)
 

@@ -9,21 +9,22 @@
   },
   "options": {
     "step": {
-      "init": { "description": "Optional, only for a board that runs the Chromance firmware: with it the wall, its effect and Kick mode keep working while the PC is off. Empty the address to remove it.", "data": { "board": "Board address", "password": "Board password" }, "data_description": { "password": "Leave empty to keep the saved one." } }
+      "init": { "description": "Optional, only for a board that runs the Chromance firmware: with it the wall is controlled directly, with or without the PC. Empty the address to remove it.", "data": { "board": "Board address", "password": "Board password", "spotify": "Spotify media player" }, "data_description": { "password": "Leave empty to keep the saved one.", "spotify": "Optional. Without the PC, the wall then only follows the music while this plays." } }
     },
     "error": { "bad_address": "Enter only a name or IP address, without a path.", "password_needed": "Enter the board's password." }
   },
   "entity": {
     "light": { "wall": { "name": "Wall" } },
     "select": {
-      "mode": { "name": "Mode", "state": { "automatic": "Automatic", "calm": "Calm", "off": "Off" } },
+      "mode": { "name": "Mode", "state": { "automatic": "Follow the music", "calm": "Ambient", "off": "Off" } },
+      "music_effect": { "name": "Music effect" },
       "palette": { "name": "Palette" }
     },
     "sensor": {
-      "showing": { "name": "Showing", "state": { "music": "Music", "calm": "Calm", "off": "Off" } },
+      "showing": { "name": "Showing", "state": { "music": "Music", "calm": "Ambient", "off": "Off" } },
       "bpm": { "name": "Tempo" }
     },
     "number": { "sensitivity": { "name": "Microphone sensitivity" } },
-    "switch": { "kick_mode": { "name": "Kick mode" } }
+    "switch": { "follow": { "name": "Follow the music" }, "kick_mode": { "name": "Kick mode" } }
   }
 }

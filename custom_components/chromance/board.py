@@ -1,4 +1,4 @@
-"""The board itself, running the Chromance firmware, for while Pulsewire is not connected.
+"""The board itself, running the Chromance firmware. It keeps the wall's controls, with or without the PC.
 
 Nothing from Home Assistant in here, so it can be tried against a stand-in board on its own.
 """
@@ -14,6 +14,8 @@ from yarl import URL
 
 # the firmware's EFFECT_NAMES: the board does not list them itself
 EFFECTS = ["Ripples", "Plasma", "Bar flow", "Bloom", "Sound pulse", "Sound spectrum", "Zones"]
+# what can show without music: the same, and plain warm white
+AMBIENT = [*EFFECTS, "Warm white"]
 USER = "chromance"
 TIMEOUT = aiohttp.ClientTimeout(total=5)
 MISSES = 2  # unanswered in a row before the board counts as gone: it has one thing to do at a time
@@ -65,7 +67,7 @@ class Board:
             self._tell()
 
     def forget(self) -> None:
-        """Not being asked any more, so what it said last is not to be shown later."""
+        """What it said last is not to be shown any longer."""
         self._misses = 0
         self._take({})
 
@@ -98,12 +100,13 @@ class Board:
     @staticmethod
     def _read(own: dict[str, Any]) -> dict[str, Any]:
         state = {
-            # "offByPc": Pulsewire said Off before it went
-            "mode": "off" if not own.get("on") or own.get("offByPc") else "automatic",
+            "on": bool(own.get("on")),
             "effect": own.get("effect"),
-            "effects": EFFECTS,
+            "ambient": own.get("ambient"),
             "kickMode": bool(own.get("kick")),
         }
+        if isinstance(own.get("follow"), bool):
+            state["follow"] = own["follow"]
         brightness = own.get("brightness")
         if isinstance(brightness, (int, float)):
             state["brightness"] = min(max(brightness, 0), 1)
@@ -128,19 +131,19 @@ class Board:
                 self._take(self._read(own))
 
     async def set(self, changes: dict[str, Any]) -> None:
-        """Change on, brightness (0..1), effect, kickMode and/or sensitivity in one go."""
+        """Change on, follow, spotify, brightness (0..1), effect, ambient, kickMode and/or sensitivity."""
         form = {}
         for key, value in changes.items():
-            if key == "on":
-                form["on"] = "1" if value else "0"
+            if key in ("on", "follow", "spotify"):
+                form[key] = "1" if value else "0"
             elif key == "kickMode":
                 form["kick"] = "1" if value else "0"
             elif key == "brightness":
                 form["brightness"] = f"{min(max(value, 0), 1):.3f}"
             elif key == "sensitivity":
                 form["sensitivity"] = f"{min(max(value, 0.5), 3):.2f}"
-            elif key == "effect":
-                form["effect"] = str(value)
+            elif key in ("effect", "ambient"):
+                form[key] = str(value)
             else:
                 raise BoardError(f"The board has no {key}")
         async with self._busy:
