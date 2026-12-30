@@ -1,4 +1,4 @@
-"""Follow the music, and Kick mode."""
+"""Follow the music, music detection, and Kick mode."""
 
 from typing import Any
 
@@ -16,7 +16,7 @@ async def async_setup_entry(
     link = entry.runtime_data
     add([KickMode(link, entry.entry_id, "kick_mode")])
     if link.board:
-        add([Follow(link, entry.entry_id, "follow")])
+        add([Follow(link, entry.entry_id, "follow"), Detect(link, entry.entry_id, "music_detection")])
 
 
 class Follow(BoardToo, SwitchEntity):
@@ -33,6 +33,23 @@ class Follow(BoardToo, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.change({"follow": False})
+
+
+class Detect(BoardToo, SwitchEntity):
+    """Without the PC the board hears music with its microphone. Off: it never listens."""
+
+    _attr_translation_key = "music_detection"
+    _attr_icon = "mdi:microphone"
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.state_now.get("detect")
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.change({"detect": True})
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.change({"detect": False})
 
 
 class KickMode(BoardToo, SwitchEntity):

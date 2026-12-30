@@ -28,6 +28,6 @@
       "bpm": { "name": "Tempo" }
     },
     "number": { "sensitivity": { "name": "Microphone sensitivity" } },
-    "switch": { "follow": { "name": "Follow the music" }, "kick_mode": { "name": "Kick mode" } }
+    "switch": { "follow": { "name": "Follow the music" }, "music_detection": { "name": "Music detection" }, "kick_mode": { "name": "Kick mode" } }
   }
 }

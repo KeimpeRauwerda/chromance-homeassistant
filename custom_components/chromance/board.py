@@ -151,6 +151,8 @@ class Board:
         }
         if isinstance(own.get("follow"), bool):
             state["follow"] = own["follow"]
+        if isinstance(own.get("detect"), bool):
+            state["detect"] = own["detect"]
         brightness = own.get("brightness")
         if isinstance(brightness, (int, float)):
             state["brightness"] = min(max(brightness, 0), 1)
@@ -183,7 +185,7 @@ class Board:
         """Change on, follow, spotify, brightness (0..1), effect, ambient, their colouring, kickMode, sensitivity."""
         form = {}
         for key, value in changes.items():
-            if key in ("on", "follow", "spotify"):
+            if key in ("on", "follow", "detect", "spotify"):
                 form[key] = "1" if value else "0"
             elif key == "kickMode":
                 form["kick"] = "1" if value else "0"

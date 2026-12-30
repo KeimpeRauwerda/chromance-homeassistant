@@ -15,6 +15,7 @@ without the PC:
   palette. Each effect remembers its colouring
 - **Music effect** and **Music colours**: the same for while music plays; **Music colour** picks its colour
 - **Follow the music**: on swaps between the two by itself, off stays on the ambient effect
+- **Music detection**: off, the board never uses its microphone
 - Kick mode and the microphone sensitivity
 
 A running Pulsewire takes these over. What is showing and the tempo come from Pulsewire. Choose
