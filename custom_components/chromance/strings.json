@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": { "description": "In the Chromance app, open Settings and copy the code under Home Assistant. Then enter this Home Assistant's address there and choose Connect.", "data": { "code": "Code" } },
+      "reconfigure": { "description": "Enter the new code from the Chromance app.", "data": { "code": "Code" } }
+    },
+    "error": { "too_short": "Copy the whole code from the app." },
+    "abort": { "reconfigure_successful": "The code is changed.", "single_instance_allowed": "Chromance is already added." }
+  },
+  "entity": {
+    "light": { "wall": { "name": "Wall" } },
+    "select": {
+      "mode": { "name": "Mode", "state": { "automatic": "Automatic", "calm": "Calm", "off": "Off" } },
+      "palette": { "name": "Palette" }
+    },
+    "sensor": {
+      "showing": { "name": "Showing", "state": { "music": "Music", "calm": "Calm", "off": "Off" } },
+      "bpm": { "name": "Tempo" }
+    },
+    "switch": { "kick_mode": { "name": "Kick mode" } }
+  }
+}
