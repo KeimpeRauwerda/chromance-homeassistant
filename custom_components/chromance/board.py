@@ -12,10 +12,19 @@ from typing import Any
 import aiohttp
 from yarl import URL
 
-# the firmware's EFFECT_NAMES: the board does not list them itself
-EFFECTS = ["Ripples", "Plasma", "Bar flow", "Bloom", "Sound pulse", "Sound spectrum", "Zones"]
-# what can show without music: the same, and plain warm white
-AMBIENT = [*EFFECTS, "Warm white"]
+# the firmware's lists: the board does not give them itself
+EFFECTS = ["Bloom", "Sound pulse", "Sound spectrum", "Zones"]  # sound reactive, for music
+AMBIENT = [  # without music
+    "Warm white", "Solid", "Breathe", "Drift", "Sparkle", "Aurora", "Embers", "Plasma", "Ripples", "Bar flow"
+]
+# the firmware's palettes, in its order
+PALETTES = [
+    "Sunset", "Splash", "Breeze", "Departure", "Fire", "Icefire", "Light Pink", "Autumn", "Magred",
+    "Yelmag", "Yelblu", "Party", "Atlantica", "April Night", "Aurora", "Sakura", "Tiamat", "C9",
+]
+# how an effect is coloured
+ITS_OWN, ONE_COLOUR = "Its own", "One colour"
+COLOURINGS = [ITS_OWN, ONE_COLOUR, *PALETTES]
 USER = "chromance"
 TIMEOUT = aiohttp.ClientTimeout(total=5)
 MISSES = 2  # unanswered in a row before the board counts as gone: it has one thing to do at a time
@@ -41,6 +50,41 @@ def address_of(text: str) -> str:
         raise ValueError("not an address")
     host = f"[{url.host}]" if ":" in url.host else url.host
     return host if url.is_default_port() else f"{host}:{url.port}"
+
+
+def rgb_of(text: Any) -> tuple[int, int, int] | None:
+    """The three numbers of "#rrggbb", or None."""
+    if not isinstance(text, str) or len(text) != 7 or text[0] != "#":
+        return None
+    try:
+        value = int(text[1:], 16)
+    except ValueError:
+        return None
+    return value >> 16, value >> 8 & 255, value & 255
+
+
+def colouring_of(said: Any) -> str | None:
+    """The name of a colouring as the board says it: "own", "#rrggbb" or "p<number>"."""
+    if said == "own":
+        return ITS_OWN
+    if rgb_of(said) is not None:
+        return ONE_COLOUR
+    if isinstance(said, str) and said[:1] == "p" and said[1:].isdigit() and int(said[1:]) < len(PALETTES):
+        return PALETTES[int(said[1:])]
+    return None
+
+
+def colouring_for_board(value: Any) -> str:
+    """A colouring's name, or the three numbers of one colour."""
+    if isinstance(value, (tuple, list)):
+        return "#" + "".join(f"{min(max(int(v), 0), 255):02x}" for v in value)
+    if value == ITS_OWN:
+        return "own"
+    if value == ONE_COLOUR:
+        return "colour"  # the one it kept
+    if value in PALETTES:
+        return f"p{PALETTES.index(value)}"
+    raise BoardError(f"The board has no colouring {value}")
 
 
 class Board:
@@ -112,6 +156,11 @@ class Board:
             state["brightness"] = min(max(brightness, 0), 1)
         if isinstance(own.get("sensitivity"), (int, float)):
             state["sensitivity"] = round(own["sensitivity"], 2)
+        for which in ("music", "ambient"):
+            if (name := colouring_of(own.get(f"{which}Colours"))) is not None:
+                state[f"{which}Colours"] = name
+            if (colour := rgb_of(own.get(f"{which}Colour"))) is not None:
+                state[f"{which}Colour"] = colour
         return state
 
     async def refresh(self) -> None:
@@ -131,7 +180,7 @@ class Board:
                 self._take(self._read(own))
 
     async def set(self, changes: dict[str, Any]) -> None:
-        """Change on, follow, spotify, brightness (0..1), effect, ambient, kickMode and/or sensitivity."""
+        """Change on, follow, spotify, brightness (0..1), effect, ambient, their colouring, kickMode, sensitivity."""
         form = {}
         for key, value in changes.items():
             if key in ("on", "follow", "spotify"):
@@ -144,6 +193,8 @@ class Board:
                 form["sensitivity"] = f"{min(max(value, 0.5), 3):.2f}"
             elif key in ("effect", "ambient"):
                 form[key] = str(value)
+            elif key in ("musicColours", "ambientColours"):
+                form[key] = colouring_for_board(value)
             else:
                 raise BoardError(f"The board has no {key}")
         async with self._busy:

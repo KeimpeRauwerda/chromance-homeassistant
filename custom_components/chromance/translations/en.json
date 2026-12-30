@@ -14,10 +14,13 @@
     "error": { "bad_address": "Enter only a name or IP address, without a path.", "password_needed": "Enter the board's password." }
   },
   "entity": {
-    "light": { "wall": { "name": "Wall" } },
+    "light": { "wall": { "name": "Wall" }, "music_colour": { "name": "Music colour" } },
     "select": {
       "mode": { "name": "Mode", "state": { "automatic": "Follow the music", "calm": "Ambient", "off": "Off" } },
+      "ambient_effect": { "name": "Ambient effect" },
+      "ambient_colours": { "name": "Ambient colours" },
       "music_effect": { "name": "Music effect" },
+      "music_colours": { "name": "Music colours" },
       "palette": { "name": "Palette" }
     },
     "sensor": {

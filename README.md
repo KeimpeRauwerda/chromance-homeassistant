@@ -1,6 +1,6 @@
 # Chromance for Home Assistant
 A Chromance LED wall that follows music, as a Home Assistant device: the wall as a light (on, brightness,
-effect), music effect, following the music, palette, Kick mode, what is showing and the tempo.
+effect), the effects and their colours, following the music, Kick mode, what is showing and the tempo.
 
 It works with Pulsewire, a service on a Windows PC that hears the music and drives the wall. Pulsewire is
 not public, so the integration is of little use without it.
@@ -10,12 +10,14 @@ A board that runs the Chromance firmware (not WLED) can also be controlled direc
 password under Settings, Devices & services, Chromance, Configure. These then go to the board, with or
 without the PC:
 
-- **Wall**: on/off, brightness, and the effect that shows without music (with a plain warm white)
-- **Music effect**: what shows while music plays
-- **Follow the music**: on swaps between the two by itself, off stays calm
+- **Wall**: on/off and brightness, and the ambient effect and its colour
+- **Ambient effect** and **Ambient colours**: what shows without music, in its own colours, one colour or a
+  palette. Each effect remembers its colouring
+- **Music effect** and **Music colours**: the same for while music plays; **Music colour** picks its colour
+- **Follow the music**: on swaps between the two by itself, off stays on the ambient effect
 - Kick mode and the microphone sensitivity
 
-A running Pulsewire takes these over. Palette, what is showing and the tempo come from Pulsewire. Choose
+A running Pulsewire takes these over. What is showing and the tempo come from Pulsewire. Choose
 your Spotify media player too, and without the PC the wall only follows the music while Spotify plays.
 Home Assistant has to be on the same network as the board. The connection to the board is plain HTTP, so
 its password crosses your home network unencrypted.
