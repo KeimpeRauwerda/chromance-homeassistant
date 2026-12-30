@@ -15,7 +15,7 @@ from yarl import URL
 # the firmware's lists: the board does not give them itself
 EFFECTS = ["Bloom", "Sound pulse", "Sound spectrum", "Zones"]  # sound reactive, for music
 AMBIENT = [  # without music
-    "Warm white", "Solid", "Breathe", "Drift", "Sparkle", "Aurora", "Embers", "Plasma", "Ripples", "Bar flow"
+    "Warm white", "Solid", "Breathe", "Drift", "Sparkle", "Aurora", "Embers", "Fireworks", "Plasma", "Ripples", "Bar flow"
 ]
 # the firmware's palettes, in its order
 PALETTES = [

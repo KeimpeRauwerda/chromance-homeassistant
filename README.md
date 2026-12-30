@@ -5,6 +5,10 @@ effect), the effects and their colours, following the music, Kick mode, what is 
 It works with Pulsewire, a service on a Windows PC that hears the music and drives the wall. Pulsewire is
 not public, so the integration is of little use without it.
 
+## The card
+On a dashboard, add a manual card with `type: custom:chromance-card`: mode, brightness, the effects and
+their colours in one place. It needs the board set up (below).
+
 ## With the board
 A board that runs the Chromance firmware (not WLED) can also be controlled directly. Enter its address and
 password under Settings, Devices & services, Chromance, Configure. These then go to the board, with or

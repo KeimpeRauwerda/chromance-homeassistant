@@ -3,12 +3,16 @@
 import asyncio
 from datetime import timedelta
 import logging
+from pathlib import Path
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_PLAYING, STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.loader import async_get_integration
 
 from .board import Board, BoardError
 from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, CONF_SPOTIFY, DOMAIN
@@ -33,12 +37,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChromanceEntry) -> bool:
     if DOMAIN not in hass.data:
         hass.data[DOMAIN] = True
         hass.http.register_view(ChromanceView())
+        await _offer_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if link.board:
         entry.async_create_background_task(hass, _watch(link), "chromance board")
         if player := entry.options.get(CONF_SPOTIFY):
             _tell_spotify(hass, entry, player)
     return True
+
+
+async def _offer_card(hass: HomeAssistant) -> None:
+    """The dashboard card (type custom:chromance-card): static files that hold nothing private."""
+    folder = str(Path(__file__).parent / "card")
+    await hass.http.async_register_static_paths([StaticPathConfig("/chromance_card", folder, False)])
+    if "frontend" in hass.config.components:
+        version = (await async_get_integration(hass, DOMAIN)).version
+        add_extra_js_url(hass, f"/chromance_card/chromance-card.js?v={version}")
 
 
 async def _watch(link: Link) -> None:
