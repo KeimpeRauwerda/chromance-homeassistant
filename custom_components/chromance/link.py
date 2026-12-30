@@ -19,6 +19,7 @@ from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 
+from .board import Board
 from .const import DOMAIN
 
 WRONG_CODE = 4001
@@ -30,6 +31,7 @@ class Link:
     def __init__(self, code: str) -> None:
         self.code = code
         self.state: dict[str, Any] = {}
+        self.board: Board | None = None
         self._socket: web.WebSocketResponse | None = None
         self._listeners: list[Callable[[], None]] = []
 
@@ -43,7 +45,7 @@ class Link:
         return lambda: self._listeners.remove(listener)
 
     @callback
-    def _tell(self) -> None:
+    def tell(self) -> None:
         for listener in list(self._listeners):
             listener()
 
@@ -93,11 +95,11 @@ class Link:
                     break
                 if isinstance(state, dict) and state.get("type") == "state":
                     self.state = state
-                    self._tell()
+                    self.tell()
         finally:
             if self._socket is socket:
                 self._socket = None
-                self._tell()
+                self.tell()
 
 
 class ChromanceView(HomeAssistantView):

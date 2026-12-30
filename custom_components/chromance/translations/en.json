@@ -7,6 +7,12 @@
     "error": { "too_short": "Copy the whole code from the app." },
     "abort": { "reconfigure_successful": "The code is changed.", "single_instance_allowed": "Chromance is already added." }
   },
+  "options": {
+    "step": {
+      "init": { "description": "Optional, only for a board that runs the Chromance firmware: with it the wall, its effect and Kick mode keep working while the PC is off. Empty the address to remove it.", "data": { "board": "Board address", "password": "Board password" }, "data_description": { "password": "Leave empty to keep the saved one." } }
+    },
+    "error": { "bad_address": "Enter only a name or IP address, without a path.", "password_needed": "Enter the board's password." }
+  },
   "entity": {
     "light": { "wall": { "name": "Wall" } },
     "select": {

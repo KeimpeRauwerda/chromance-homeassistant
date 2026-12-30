@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ChromanceEntry
-from .entity import ChromanceEntity
+from .entity import BoardToo
 
 
 async def async_setup_entry(
@@ -16,15 +16,15 @@ async def async_setup_entry(
     add([KickMode(entry.runtime_data, entry.entry_id, "kick_mode")])
 
 
-class KickMode(ChromanceEntity, SwitchEntity):
+class KickMode(BoardToo, SwitchEntity):
     _attr_translation_key = "kick_mode"
 
     @property
     def is_on(self) -> bool | None:
-        return self.link.state.get("kickMode")
+        return self.state_now.get("kickMode")
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.link.set("kickMode", True)
+        await self.change({"kickMode": True})
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.link.set("kickMode", False)
+        await self.change({"kickMode": False})

@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ChromanceEntry
-from .entity import ChromanceEntity
+from .entity import BoardToo
 
 
 async def async_setup_entry(
@@ -22,7 +22,7 @@ async def async_setup_entry(
     add([Wall(entry.runtime_data, entry.entry_id, "wall")])
 
 
-class Wall(ChromanceEntity, LightEntity):
+class Wall(BoardToo, LightEntity):
     _attr_translation_key = "wall"
     _attr_color_mode = ColorMode.BRIGHTNESS
     _attr_supported_color_modes = {ColorMode.BRIGHTNESS}
@@ -30,26 +30,29 @@ class Wall(ChromanceEntity, LightEntity):
 
     @property
     def is_on(self) -> bool | None:
-        return self.link.state.get("mode") != "off"
+        return self.state_now.get("mode") != "off"
 
     @property
     def brightness(self) -> int | None:
-        return round(self.link.state.get("brightness", 0) * 255)
+        level = self.state_now.get("brightness")
+        return None if level is None else round(level * 255)
 
     @property
     def effect(self) -> str | None:
-        return self.link.state.get("effect")
+        return self.state_now.get("effect")
 
     @property
     def effect_list(self) -> list[str]:
-        return self.link.state.get("effects", [])
+        return self.state_now.get("effects", [])
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        changes: dict[str, Any] = {}
         if ATTR_BRIGHTNESS in kwargs:
-            await self.link.set("brightness", kwargs[ATTR_BRIGHTNESS] / 255)
+            changes["brightness"] = kwargs[ATTR_BRIGHTNESS] / 255
         if ATTR_EFFECT in kwargs:
-            await self.link.set("effect", kwargs[ATTR_EFFECT])
-        await self.link.set("on", True)
+            changes["effect"] = kwargs[ATTR_EFFECT]
+        changes["on"] = True
+        await self.change(changes)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.link.set("on", False)
+        await self.change({"on": False})
