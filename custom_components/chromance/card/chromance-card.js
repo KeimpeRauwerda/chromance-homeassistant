@@ -24,7 +24,12 @@ const DEFAULTS = {
   music_colours: 'select.chromance_music_colours', music_colour: 'light.chromance_music_colour',
   detection: 'switch.chromance_music_detection', kick: 'switch.chromance_kick_mode',
   sensitivity: 'number.chromance_microphone_sensitivity', showing: 'sensor.chromance_showing', tempo: 'sensor.chromance_tempo',
+  buffer: 'sensor.chromance_buffer',
 }
+
+// what the sound held back is for, in the order of the bar
+const USES = [['ahead', 'Looking ahead at the music'], ['sync', 'Lights waiting for each other'], ['early', 'Tapping and fine-tuning'], ['spare', 'Spare']]
+const long = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`)
 
 const STYLE = `
 :host { display: block; }
@@ -75,6 +80,12 @@ h3 small { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight
 details summary { cursor: pointer; color: #aaa7c0; font-size: 13px; }
 details[open] summary { margin-bottom: 10px; }
 details .line { margin-top: 10px; }
+.track { position: relative; height: 8px; border-radius: 99px; overflow: hidden; background: linear-gradient(90deg, #22d3ee, #a855f7, #fb7185); }
+.track i { position: absolute; top: 0; bottom: 0; width: 2px; background: #1b1a26; }
+h3 output { margin-left: auto; text-transform: none; letter-spacing: 0; color: #f4f3fa; }
+.uses { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.uses li { display: flex; justify-content: space-between; gap: 8px; color: #aaa7c0; }
+.uses li span:last-child { color: #f4f3fa; font-variant-numeric: tabular-nums; }
 .away { color: #aaa7c0; }
 .dim { opacity: .5; }
 `
@@ -181,6 +192,26 @@ class ChromanceCard extends HTMLElement {
       ${palette ? `<div class="strip" style="background:${gradient(paletteColours(palette[1]))}"></div>` : ''}`
   }
 
+  // Pulsewire's buffer, whole: every part relative to the others. Each light's wait is under More
+  _buffer() {
+    const sensor = this._state('buffer')
+    const held = Number(sensor?.state)
+    if (!(held > 0)) return ''
+    const uses = USES.map(([key, name]) => [name, Number(sensor.attributes[key]) || 0]).filter(([, ms]) => ms > 0)
+    let before = 0
+    const lines = uses.slice(0, -1).map(([, ms]) => `<i style="left:${((before += ms) / held) * 100}%"></i>`).join('')
+    return `<section><h3>Buffer <output>${long(held)}</output></h3>
+      <div class="track" role="img" aria-label="Sound held back ${long(held)}">${lines}</div>
+      <ul class="uses">${uses.map(([name, ms]) => `<li><span>${name}</span><span>${long(ms)}</span></li>`).join('')}</ul></section>`
+  }
+
+  _waits() {
+    const lights = this._state('buffer')?.attributes.lights
+    if (!lights?.length) return ''
+    return `<div class="line"><span class="name">Each light waits<small>So all show at the same moment</small></span></div>
+      <ul class="uses">${lights.map((l) => `<li><span>${esc(l.name)}</span><span>${long(Number(l.ms) || 0)}</span></li>`).join('')}</ul>`
+  }
+
   _render() {
     if (!this._hass) return
     const wall = this._state('wall')
@@ -215,10 +246,12 @@ class ChromanceCard extends HTMLElement {
         <div class="chips">${MUSIC.map((name) => `<button data-music="${name}" class="${music === name ? 'on-choice' : ''}" aria-pressed="${music === name}">${name}</button>`).join('')}</div>
         ${this._colours('music_colours', 'music_colour')}
       </section>
+      ${this._buffer()}
       <details${this._open ? ' open' : ''}><summary>More</summary>
         ${toggle('detection', 'Music detection', 'Without the PC, listen with the microphone')}
         ${toggle('kick', 'Kick mode', 'The beat drives the music effects')}
         ${sensitivity ? this._slider('Microphone sensitivity', '', 'sensitivity', 0.5, 3, 0.1, Number(sensitivity.state), Number(sensitivity.state)) : ''}
+        ${this._waits()}
       </details>
     </ha-card>`
   }

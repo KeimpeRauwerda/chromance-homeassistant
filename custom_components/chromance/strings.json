@@ -25,7 +25,8 @@
     },
     "sensor": {
       "showing": { "name": "Showing", "state": { "music": "Music", "calm": "Ambient", "off": "Off" } },
-      "bpm": { "name": "Tempo" }
+      "bpm": { "name": "Tempo" },
+      "buffer": { "name": "Buffer" }
     },
     "number": { "sensitivity": { "name": "Microphone sensitivity" } },
     "switch": { "follow": { "name": "Follow the music" }, "music_detection": { "name": "Music detection" }, "kick_mode": { "name": "Kick mode" } }

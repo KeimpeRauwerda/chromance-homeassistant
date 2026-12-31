@@ -7,7 +7,8 @@ not public, so the integration is of little use without it.
 
 ## The card
 On a dashboard, add a manual card with `type: custom:chromance-card`: mode, brightness, the effects and
-their colours in one place. It needs the board set up (below).
+their colours in one place, and how long Pulsewire holds the sound back and what for (also the sensor
+**Buffer**). It needs the board set up (below).
 
 ## With the board
 A board that runs the Chromance firmware (not WLED) can also be controlled directly. Enter its address and
