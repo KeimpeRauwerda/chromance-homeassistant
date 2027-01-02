@@ -10,6 +10,11 @@ On a dashboard, add a manual card with `type: custom:chromance-card`: mode, brig
 their colours in one place, and how long Pulsewire holds the sound back and what for (also the sensor
 **Buffer**). It needs the board set up (below).
 
+## Live colours for other cards
+A card can show the wall as it is: the websocket command `chromance/subscribe_frames` sends `{"rgb": …}`,
+base64 of 3 bytes per LED (42 bars of 14), up to 15 times a second. Pulsewire only sends them while
+something is subscribed, and they are not entities, so nothing of it is recorded.
+
 ## With the board
 A board that runs the Chromance firmware (not WLED) can also be controlled directly. Enter its address and
 password under Settings, Devices & services, Chromance, Configure. These then go to the board, with or

@@ -5,6 +5,7 @@ from datetime import timedelta
 import logging
 from pathlib import Path
 
+from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
@@ -16,7 +17,7 @@ from homeassistant.loader import async_get_integration
 
 from .board import Board, BoardError
 from .const import CONF_BOARD, CONF_CODE, CONF_PASSWORD, CONF_SPOTIFY, DOMAIN
-from .link import Link, ChromanceView
+from .link import Link, ChromanceView, subscribe_frames
 
 PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
 BOARD_EVERY = 3  # seconds
@@ -37,6 +38,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ChromanceEntry) -> bool:
     if DOMAIN not in hass.data:
         hass.data[DOMAIN] = True
         hass.http.register_view(ChromanceView())
+        websocket_api.async_register_command(hass, subscribe_frames)
         await _offer_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     if link.board:

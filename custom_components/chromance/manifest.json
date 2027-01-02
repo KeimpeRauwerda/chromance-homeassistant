@@ -9,12 +9,13 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "http"
+    "http",
+    "websocket_api"
   ],
   "documentation": "https://github.com/KeimpeRauwerda/chromance-homeassistant",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/KeimpeRauwerda/chromance-homeassistant/issues",
   "single_config_entry": true,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
